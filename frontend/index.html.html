@@ -1,85 +1,434 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-	<title>Emojify!</title>
+    <title>Emojify!</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-	
-	<style>
-     
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
 
-        #pic1, #pic2 {
-            display: inline-block;
-            font-size: 20vw;
-            margin-top: 70px;
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ---------- Layout ---------- */
+        .main-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+
+        /* ---------- Header ---------- */
+        .game-title {
+            font-size: clamp(2rem, 7vw, 3.5rem);
+            font-weight: 800;
+            background: linear-gradient(90deg, #f093fb, #f5576c, #fda085);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            margin-bottom: 6px;
+            letter-spacing: -1px;
+        }
+
+        .game-subtitle {
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 0.85rem;
+            text-align: center;
+            margin-bottom: 28px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* ---------- Progress ---------- */
+        .progress-wrap {
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 28px;
+        }
+
+        .round-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .round-label {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .round-count {
+            color: #f5576c;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .progress {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #f093fb, #f5576c);
+            border-radius: 10px;
+            transition: width 0.4s ease;
+            height: 100%;
+        }
+
+        /* ---------- Game Area ---------- */
+        .game-area {
+            width: 100%;
+            max-width: 680px;
+        }
+
+        .emoji-row {
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        /* ---------- Emoji Cards ---------- */
+        .emoji-card {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 32px 20px;
+            text-align: center;
             cursor: pointer;
-            text-shadow: 1px 2px 100px black;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+            position: relative;
+            overflow: hidden;
         }
 
-        #pic1 {
-            color: red;
+        .emoji-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            opacity: 0;
+            transition: opacity 0.25s ease;
         }
 
-        #pic2 {
-            color: blue;
+        /* Left card glow — pink/purple */
+        #pic1::after {
+            background: radial-gradient(ellipse at center, rgba(240, 147, 251, 0.18) 0%, transparent 70%);
         }
 
-        #buttons {
-            margin-top: 20px;
+        /* Right card glow — teal/green */
+        #pic2::after {
+            background: radial-gradient(ellipse at center, rgba(56, 249, 215, 0.18) 0%, transparent 70%);
+        }
+
+        .emoji-card:hover::after {
+            opacity: 1;
+        }
+
+        .emoji-card:hover {
+            transform: translateY(-10px) scale(1.02);
+        }
+
+        #pic1:hover {
+            border-color: rgba(240, 147, 251, 0.55);
+            box-shadow: 0 24px 64px rgba(245, 87, 108, 0.35);
+        }
+
+        #pic2:hover {
+            border-color: rgba(56, 249, 215, 0.55);
+            box-shadow: 0 24px 64px rgba(56, 249, 215, 0.3);
+        }
+
+        .emoji-card:active {
+            transform: translateY(-4px) scale(0.97);
+        }
+
+        .emoji-display {
+            font-size: min(20vw, 120px);
+            line-height: 1;
+            display: block;
+            filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.35));
+            transition: transform 0.2s ease;
+            user-select: none;
+        }
+
+        .emoji-card:hover .emoji-display {
+            transform: scale(1.12);
+        }
+
+        .card-label {
+            display: block;
+            margin-top: 18px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        #pic1 .card-label { color: #f093fb; }
+        #pic2 .card-label { color: #38f9d7; }
+
+        /* ---------- VS Badge ---------- */
+        .vs-badge {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f5576c, #f093fb);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: white;
+            box-shadow: 0 4px 24px rgba(245, 87, 108, 0.55);
+            flex-shrink: 0;
+            align-self: center;
+            letter-spacing: 1px;
+        }
+
+        /* ---------- Click Hint ---------- */
+        .click-hint {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.78rem;
+            margin-top: 22px;
+            letter-spacing: 1px;
+        }
+
+        /* ---------- Win Screen ---------- */
+        .win-screen {
+            text-align: center;
+            animation: fadeInUp 0.6s ease both;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(32px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .win-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.45);
+            margin-bottom: 8px;
+        }
+
+        .win-title {
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            font-weight: 800;
+            background: linear-gradient(90deg, #f093fb, #f5576c, #fda085);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 32px;
+        }
+
+        .winner-emoji-wrap {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 32px;
+            padding: 44px 56px;
+            display: inline-block;
+            margin-bottom: 40px;
+            animation: glowPulse 2.4s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { box-shadow: 0 20px 80px rgba(240, 147, 251, 0.15); }
+            50%       { box-shadow: 0 20px 80px rgba(240, 147, 251, 0.5); }
         }
 
         #winner {
-            margin-top: 40px;
-            font-size: 250px;
-        }
-        
-        #refresh{
-            margin-top: 50px;
-            width : 100px;
-            cursor: pointer;
+            font-size: min(40vw, 180px);
+            line-height: 1;
+            display: block;
+            filter: drop-shadow(0 8px 32px rgba(0, 0, 0, 0.4));
         }
 
-    
+        .replay-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 14px 38px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: 0 8px 32px rgba(245, 87, 108, 0.45);
+        }
+
+        .replay-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 44px rgba(245, 87, 108, 0.65);
+        }
+
+        .replay-btn:active {
+            transform: translateY(0);
+        }
+
+        /* ---------- Bounce animation for new emojis ---------- */
+        @keyframes bounceIn {
+            0%   { transform: scale(0.3); opacity: 0; }
+            55%  { transform: scale(1.12); }
+            75%  { transform: scale(0.92); }
+            100% { transform: scale(1);   opacity: 1; }
+        }
+
+        .bounce {
+            animation: bounceIn 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
+        }
+
+        /* ---------- Floating particles ---------- */
+        .particles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0%   { transform: translateY(110vh) rotate(0deg);   opacity: 0; }
+            8%   { opacity: 1; }
+            92%  { opacity: 1; }
+            100% { transform: translateY(-60px) rotate(720deg); opacity: 0; }
+        }
     </style>
-	
 </head>
 <body>
-	<div class="container">
 
-        <h3>Emojify!</h3>
+    <!-- Background particles -->
+    <div class="particles" id="particles"></div>
 
-        <div class="game" id="game" style="display: block;">
-            <div class="row text-center">
-                <div class="col card">
-                    <div id="pic1"></div>
+    <div class="main-container">
+
+        <!-- ===== GAME SCREEN ===== -->
+        <div id="game">
+            <h1 class="game-title">Emojify!</h1>
+            <p class="game-subtitle">Pick your favorite emoji</p>
+
+            <!-- Progress bar -->
+            <div class="progress-wrap">
+                <div class="round-info">
+                    <span class="round-label">Round</span>
+                    <span class="round-count" id="roundCount">1 / 10</span>
                 </div>
-                <div class="col card">
-                    <div id="pic2"></div>
+                <div class="progress">
+                    <div class="progress-bar" id="progressBar" style="width: 0%"></div>
                 </div>
             </div>
-            
-            
-            <div id="buttons">
-                
+
+            <!-- Emoji cards -->
+            <div class="game-area">
+                <div class="emoji-row">
+                    <div class="emoji-card" id="pic1">
+                        <span class="emoji-display" id="emoji1"></span>
+                        <span class="card-label">Tap to pick</span>
+                    </div>
+
+                    <div class="vs-badge">VS</div>
+
+                    <div class="emoji-card" id="pic2">
+                        <span class="emoji-display" id="emoji2"></span>
+                        <span class="card-label">Tap to pick</span>
+                    </div>
+                </div>
+
+                <p class="click-hint">Click on the emoji you like more ✨</p>
             </div>
-            
         </div>
-        <div class="win text-center" id="win" style="display:none;">
-            <div id="winner"></div>
-            <img src="https://cdn0.iconfinder.com/data/icons/glyphpack/41/refresh-512.png" id="refresh">
+
+        <!-- ===== WIN SCREEN ===== -->
+        <div class="win-screen" id="win" style="display: none;">
+            <p class="win-label">Winner</p>
+            <h2 class="win-title">Your Favourite Emoji!</h2>
+            <div class="winner-emoji-wrap">
+                <span id="winner"></span>
+            </div>
+            <br>
+            <button class="replay-btn" id="refresh">&#8635; Play Again</button>
         </div>
-	</div>
-    
-    
+
+    </div>
+
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js" integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js" integrity="sha384-cVKIPhGWiC2Al4u+LWgxfKTRIcfu0JTxR+EQDz/bgldoEyl4H0zUF0QKbrJ0EcQF" crossorigin="anonymous"></script>
-    
-    <script>
-        $(document).ready(function() {
-            var emoji = ["😀", "😁", "😂", "🤣", "😃", "😄", "😅", "😆", "😇", "😉", "😊", "🙂", "🙃", "😋", "😌", "😍", "😘", "😗", "😙", "😚", "🤗", "🤔", "🤐", "🤢", "🤧", "🤕", "🤒", "😷", "🤥", "👻", "💩", "👽", "👾", "🤖", "🎃", "👑", "💍", "🌂", "🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐮", "🐷", "🐸",
-         "🐵", "🙈", "🙉", "🙊", "🐒", "🐔", "🐧", "🐦", "🐤", "🐣", "🐥", "🦆", "🦅", "🦉", "🦇", "🐺", "🐗", "🐴", "🦄", "🐝", "🐛", "🦋", "🐌", "🐞", "🐜", "🕷", "🦂", "🦀", "🐍", "🦎", "🦖", "🦕", "🐢", "🐠", "🐟", "🐡", "🦈", "🐬", "🐳", "🐋", "🦐", "🦑", "🐙", "🦞", "🦐", "🦑", "🦀", "🐚", "🦪", "🐌", "🦋", "🦟", "🦗"];
 
+    <script>
+        /* ---- Floating particles ---- */
+        const particlesEl = document.getElementById('particles');
+        const colors = [
+            'rgba(240,147,251,0.35)',
+            'rgba(245,87,108,0.35)',
+            'rgba(56,249,215,0.3)',
+            'rgba(253,160,133,0.3)'
+        ];
+        for (let i = 0; i < 22; i++) {
+            const p = document.createElement('div');
+            p.classList.add('particle');
+            const size = 2 + Math.random() * 5;
+            p.style.cssText = `
+                left: ${Math.random() * 100}%;
+                width: ${size}px;
+                height: ${size}px;
+                background: ${colors[Math.floor(Math.random() * colors.length)]};
+                animation-duration: ${9 + Math.random() * 13}s;
+                animation-delay: ${Math.random() * 12}s;
+            `;
+            particlesEl.appendChild(p);
+        }
+
+        /* ---- Game Logic ---- */
+        $(document).ready(function () {
+            var emoji = [
+                "😀","😁","😂","🤣","😃","😄","😅","😆","😇","😉","😊","🙂","🙃","😋","😌",
+                "😍","😘","😗","😙","😚","🤗","🤔","🤐","🤢","🤧","🤕","🤒","😷","🤥","👻",
+                "💩","👽","👾","🤖","🎃","👑","💍","🌂","🐶","🐱","🐭","🐹","🐰","🦊","🐻",
+                "🐼","🐨","🐯","🦁","🐮","🐷","🐸","🐵","🙈","🙉","🙊","🐒","🐔","🐧","🐦",
+                "🐤","🐣","🐥","🦆","🦅","🦉","🦇","🐺","🐗","🐴","🦄","🐝","🐛","🦋","🐌",
+                "🐞","🐜","🕷","🦂","🦀","🐍","🦎","🦖","🦕","🐢","🐠","🐟","🐡","🦈","🐬",
+                "🐳","🐋","🦐","🦑","🐙","🦞","🐚","🦪","🦟","🦗"
+            ];
+
+            const TOTAL_ROUNDS = 10;
             var pic1 = randomEmoji();
             var pic2 = randomEmoji();
             var winner = "";
@@ -89,60 +438,59 @@
                 return emoji[Math.floor(Math.random() * emoji.length)];
             }
 
+            function updateProgress() {
+                var pct = Math.min((tem / TOTAL_ROUNDS) * 100, 100);
+                $("#progressBar").css("width", pct + "%");
+                $("#roundCount").text(Math.min(tem + 1, TOTAL_ROUNDS) + " / " + TOTAL_ROUNDS);
+            }
+
+            function animateEmoji(id) {
+                var el = document.getElementById(id);
+                el.classList.remove('bounce');
+                void el.offsetWidth; // force reflow
+                el.classList.add('bounce');
+            }
+
             function selectPic1() {
                 pic2 = randomEmoji();
-                while (pic2 == pic1) {
-                    pic2 = randomEmoji();
-                }
-                $("#pic2").text(pic2);
-                tem = tem+1
-                winner =  pic1;
-                if (tem > 10){
-                    $("#winner").text(winner);
-                    $("#game").css("display","none")
-                    $("#win").css("display","block")
-                    
-                }
+                while (pic2 === pic1) { pic2 = randomEmoji(); }
+                $("#emoji2").text(pic2);
+                animateEmoji('emoji2');
+                tem++;
+                winner = pic1;
+                updateProgress();
+                if (tem > TOTAL_ROUNDS) { showWinner(); }
             }
 
             function selectPic2() {
                 pic1 = randomEmoji();
-                while (pic1 == pic2) {
-                    pic1 = randomEmoji();
-                }
-                $("#pic1").text(pic1);
-                tem = tem+1
+                while (pic1 === pic2) { pic1 = randomEmoji(); }
+                $("#emoji1").text(pic1);
+                animateEmoji('emoji1');
+                tem++;
                 winner = pic2;
-                if (tem > 10){
-                    $("#winner").text(winner);
-                    $("#game").css("display","none")
-                    $("#win").css("display","block")
-                }
+                updateProgress();
+                if (tem > TOTAL_ROUNDS) { showWinner(); }
             }
 
-          
-            $("#refresh").click(function(){
-                
-                location.reload()
-                
-            })
-            
-            
+            function showWinner() {
+                $("#winner").text(winner);
+                $("#game").fadeOut(300, function () {
+                    $("#win").fadeIn(400);
+                });
+            }
 
-            $("#pic1").text(pic1);
-            $("#pic2").text(pic2);
+            $("#refresh").on("click", function () { location.reload(); });
+
+            // Init
+            $("#emoji1").text(pic1);
+            $("#emoji2").text(pic2);
+            updateProgress();
 
             $("#pic1").on("click", selectPic1);
             $("#pic2").on("click", selectPic2);
-            
         });
-
-
-        
-
-    
     </script>
-    
-    
+
 </body>
 </html>
